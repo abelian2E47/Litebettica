@@ -140,9 +140,9 @@ Litematica 的投影浏览器增强。所有功能都挂在投影自己的界面
 `main` 是 Minecraft 1.21.4；其他目标版本各占一个分支，分支里的 `gradle.properties`、
 `libs/` 和少量 API 适配都按该版本走：
 
-| 分支 | Minecraft | Litematica | MaLiLib |
-| --- | --- | --- | --- |
-| `main` | 1.21.4 | 0.21.4 | 0.23.4 |
-| `1.21` | 1.21 | 待填 | 待填 |
-| `1.21.8` | 1.21.8 | 待填 | 待填 |
-| `1.21.11` | 1.21.11 | 待填 | 待填 |
+| 分支 | Minecraft | Litematica | MaLiLib | 适配点 |
+| --- | --- | --- | --- | --- |
+| `main` | 1.21.4 | 0.21.4 | 0.23.4 | 原始版本 |
+| `1.21` | 1.21 | 0.19.61 | 0.21.10 | 见该分支 |
+| `1.21.8` | 1.21.8 | 0.23.7 | 0.25.7 | `DirectoryEntry`/`DataManager` 换成 `Path`；`RenderUtils.drawOutlinedBox` 多了 `GuiGraphics` 参数；`drawAdditionalContents`/`drawSelectedSchematicInfo`/`WidgetDirectoryEntry.render` 的参数顺序变了；`GuiSchematicLoad` 又没有 `onSelectionChange`，工具条改由每帧自检重挂 |
+| `1.21.11` | 1.21.11 | 0.26.17 | 0.27.21 | 见该分支 |

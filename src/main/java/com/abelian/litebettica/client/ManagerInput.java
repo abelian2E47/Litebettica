@@ -271,7 +271,7 @@ public final class ManagerInput {
 			return false;
 		}
 		DirectoryEntry last = list.getLastSelectedEntry();
-		return last != null && last.getFullPath().toPath().equals(entry.getFullPath().toPath());
+		return last != null && last.getFullPath().equals(entry.getFullPath());
 	}
 
 	/** True when the entry is on the clipboard (cut or copied). */

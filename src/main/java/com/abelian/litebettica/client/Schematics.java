@@ -70,7 +70,7 @@ public final class Schematics {
 						emitted.add(key);
 						List<File> files = new ArrayList<>();
 						for (DirectoryEntry member : groups.get(key)) {
-							files.add(member.getFullPath());
+							files.add(member.getFullPath().toFile());
 						}
 						files.sort(Comparator.comparingInt(file -> versionOf(file.getName())));
 						result.add(new GroupEntry(DirectoryEntryType.FILE, entry.getDirectory(), key, files));
@@ -100,11 +100,11 @@ public final class Schematics {
 	}
 
 	private static long modified(DirectoryEntry entry) {
-		return entry.getFullPath().lastModified();
+		return entry.getFullPath().toFile().lastModified();
 	}
 
 	private static long length(DirectoryEntry entry) {
-		File file = entry.getFullPath();
+		File file = entry.getFullPath().toFile();
 		return file.isDirectory() ? 0L : file.length();
 	}
 

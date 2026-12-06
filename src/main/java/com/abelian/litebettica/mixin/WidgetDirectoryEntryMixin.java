@@ -57,7 +57,7 @@ public class WidgetDirectoryEntryMixin {
 		if (button != 0 || this.entry == null || this.entry instanceof GroupEntry || !LitebetticaConfig.get().doubleClickLoad) {
 			return;
 		}
-		Path path = this.entry.getFullPath().toPath();
+		Path path = this.entry.getFullPath();
 		if (!Files.isRegularFile(path) || !ManagerInput.isDoubleClick(path)) {
 			return;
 		}
@@ -67,7 +67,7 @@ public class WidgetDirectoryEntryMixin {
 	}
 
 	@Inject(method = "render", at = @At("TAIL"), require = 0, remap = false)
-	private void litebettica$drawRowState(int mouseX, int mouseY, boolean isOdd, GuiGraphics graphics, CallbackInfo ci) {
+	private void litebettica$drawRowState(GuiGraphics graphics, int mouseX, int mouseY, boolean isOdd, CallbackInfo ci) {
 		if (this.entry == null) {
 			return;
 		}

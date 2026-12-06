@@ -67,7 +67,7 @@ public final class RowBadges {
 		if (entry == null || rowWidth < 190) {
 			return;
 		}
-		File file = entry.getFullPath();
+		File file = entry.getFullPath().toFile();
 		String text;
 		if (entry instanceof GroupEntry group) {
 			text = group.members().size() + " 个版本";

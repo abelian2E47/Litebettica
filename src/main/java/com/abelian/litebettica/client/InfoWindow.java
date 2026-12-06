@@ -75,7 +75,7 @@ public final class InfoWindow {
 
 	public static void draw(GuiGraphics graphics, Object browser, DirectoryEntry entry) {
 		Browser.Rect rect = rect(browser);
-		RenderUtils.drawOutlinedBox(rect.x(), rect.y(), rect.width(), rect.height(), 0xA0000000,
+		RenderUtils.drawOutlinedBox(graphics, rect.x(), rect.y(), rect.width(), rect.height(), 0xA0000000,
 				GuiBase.COLOR_HORIZONTAL_BAR);
 
 		if (entry == null) {
@@ -106,7 +106,7 @@ public final class InfoWindow {
 
 	/** "繁": label/value pairs in two columns, as many as the strip has room for. */
 	private static void details(GuiGraphics graphics, Browser.Rect rect, DirectoryEntry entry) {
-		File file = entry.getFullPath();
+		File file = entry.getFullPath().toFile();
 		Litematica.Meta meta = file.isDirectory() ? null : Litematica.meta(file.toPath());
 
 		List<String[]> rows = new ArrayList<>();
@@ -147,7 +147,7 @@ public final class InfoWindow {
 	}
 
 	private static String displayName(DirectoryEntry entry) {
-		File file = entry.getFullPath();
+		File file = entry.getFullPath().toFile();
 		if (file.isDirectory()) {
 			return file.getName() + "/";
 		}
@@ -159,7 +159,7 @@ public final class InfoWindow {
 	}
 
 	private static String summary(DirectoryEntry entry) {
-		File file = entry.getFullPath();
+		File file = entry.getFullPath().toFile();
 		if (file.isDirectory()) {
 			return itemCount(file) + " 项";
 		}

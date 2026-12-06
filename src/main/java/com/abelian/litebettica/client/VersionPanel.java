@@ -136,7 +136,7 @@ public final class VersionPanel {
 		int scrolled = scroll(browser);
 		Path selected = SELECTED.get(browser);
 
-		RenderUtils.drawOutlinedBox(x, y, WIDTH, h, 0xA0000000, BORDER);
+		RenderUtils.drawOutlinedBox(graphics, x, y, WIDTH, h, 0xA0000000, BORDER);
 		graphics.drawString(Minecraft.getInstance().font, "版本 " + group.members().size(), x + 4, y + 3, TITLE,
 				false);
 		graphics.fill(x + 2, y + HEADER - 1, x + WIDTH - 2, y + HEADER, 0x40FFFFFF);
@@ -215,7 +215,7 @@ public final class VersionPanel {
 					.litebettica$listContents();
 			for (int i = 0; i < entries.size(); i++) {
 				DirectoryEntry entry = entries.get(i);
-				if (entry.getFullPath().toPath().equals(path)) {
+				if (entry.getFullPath().equals(path)) {
 					java.lang.reflect.Method set = null;
 					for (Class<?> type = browser.getClass(); type != null && set == null; type = type.getSuperclass()) {
 						try {

@@ -36,13 +36,13 @@ public class WidgetSchematicBrowserMixin {
 	}
 
 	@Inject(method = "drawAdditionalContents", at = @At("TAIL"), require = 0, remap = false)
-	private void litebettica$drawVersions(int mouseX, int mouseY, GuiGraphics graphics, CallbackInfo ci) {
+	private void litebettica$drawVersions(GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo ci) {
 		VersionPanel.render(graphics, this);
 	}
 
 	/** The strip under the list replaces Litematica's right hand info panel. */
 	@Inject(method = "drawSelectedSchematicInfo", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-	private void litebettica$infoStrip(DirectoryEntry entry, GuiGraphics graphics, CallbackInfo ci) {
+	private void litebettica$infoStrip(GuiGraphics graphics, DirectoryEntry entry, CallbackInfo ci) {
 		InfoWindow.draw(graphics, this, entry);
 		ci.cancel();
 	}
