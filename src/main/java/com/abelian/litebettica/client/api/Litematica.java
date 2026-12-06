@@ -44,11 +44,36 @@ public final class Litematica {
 		return DATA_MANAGER != null && SCHEMATIC != null;
 	}
 
+	/**
+	 * Method lookup by name and parameter count. Litematica 0.23 moved every file API from
+	 * {@link File} to {@link Path}, so the exact argument types are taken from the method that is
+	 * actually there instead of being hard coded.
+	 */
+	private static Method method(Class<?> owner, String name, int params) {
+		if (owner == null) {
+			return null;
+		}
+		for (Method candidate : owner.getMethods()) {
+			if (candidate.getName().equals(name) && candidate.getParameterCount() == params) {
+				return candidate;
+			}
+		}
+		return null;
+	}
+
+	/** The path argument in whatever form the looked up method declares it. */
+	private static Object pathArgument(Class<?> type, Path path) {
+		return type == Path.class ? path : path.toFile();
+	}
+
 	public static File schematicsDir() {
 		try {
 			Object dir = DATA_MANAGER.getMethod("getSchematicsBaseDirectory").invoke(null);
 			if (dir instanceof File file) {
 				return file;
+			}
+			if (dir instanceof Path path) {
+				return path.toFile();
 			}
 		} catch (Throwable t) {
 			Litebettica.LOGGER.error("Cannot read the Litematica schematic directory", t);
@@ -64,9 +89,13 @@ public final class Litematica {
 	public static boolean load(Path file) {
 		Minecraft mc = Minecraft.getInstance();
 		try {
-			File dir = file.getParent().toFile();
-			Object schematic = SCHEMATIC.getMethod("createFromFile", File.class, String.class)
-					.invoke(null, dir, file.getFileName().toString());
+			Method create = method(SCHEMATIC, "createFromFile", 2);
+			if (create == null) {
+				return false;
+			}
+			Path dir = file.toAbsolutePath().getParent();
+			Object schematic = create.invoke(null, pathArgument(create.getParameterTypes()[0], dir),
+					file.getFileName().toString());
 			if (schematic == null) {
 				return false;
 			}
@@ -123,9 +152,12 @@ public final class Litematica {
 			if (schematic == null) {
 				return false;
 			}
+			Method write = method(SCHEMATIC, "writeToFile", 3);
+			if (write == null) {
+				return false;
+			}
 			Files.createDirectories(dir);
-			return (Boolean) SCHEMATIC.getMethod("writeToFile", File.class, String.class, boolean.class)
-					.invoke(schematic, dir.toFile(), name, true);
+			return (Boolean) write.invoke(schematic, pathArgument(write.getParameterTypes()[0], dir), name, true);
 		} catch (Throwable t) {
 			Litebettica.LOGGER.error("Failed to save schematic to {}", dir, t);
 			return false;
@@ -142,10 +174,14 @@ public final class Litematica {
 			return false;
 		}
 		try {
-			File dir = file.toAbsolutePath().getParent().toFile();
+			Path dir = file.toAbsolutePath().getParent();
 			String fileName = file.getFileName().toString();
-			Object schematic = SCHEMATIC.getMethod("createFromFile", File.class, String.class)
-					.invoke(null, dir, fileName);
+			Method create = method(SCHEMATIC, "createFromFile", 2);
+			Method write = method(SCHEMATIC, "writeToFile", 3);
+			if (create == null || write == null) {
+				return false;
+			}
+			Object schematic = create.invoke(null, pathArgument(create.getParameterTypes()[0], dir), fileName);
 			if (schematic == null) {
 				return false;
 			}
@@ -155,8 +191,7 @@ public final class Litematica {
 			}
 			metadata.getClass().getMethod("setName", String.class).invoke(metadata, newName);
 			metadata.getClass().getMethod("setTimeModifiedToNow").invoke(metadata);
-			return (Boolean) SCHEMATIC.getMethod("writeToFile", File.class, String.class, boolean.class)
-					.invoke(schematic, dir, fileName, true);
+			return (Boolean) write.invoke(schematic, pathArgument(write.getParameterTypes()[0], dir), fileName, true);
 		} catch (Throwable t) {
 			Litebettica.LOGGER.error("Failed to rename schematic metadata of {}", file, t);
 			return false;
@@ -187,9 +222,13 @@ public final class Litematica {
 
 	private static Meta readMeta(Path file, long stamp) {
 		try {
-			File dir = file.toAbsolutePath().getParent().toFile();
-			Object data = SCHEMATIC.getMethod("readMetadataFromFile", File.class, String.class)
-					.invoke(null, dir, file.getFileName().toString());
+			Method read = method(SCHEMATIC, "readMetadataFromFile", 2);
+			if (read == null) {
+				return null;
+			}
+			Path dir = file.toAbsolutePath().getParent();
+			Object data = read.invoke(null, pathArgument(read.getParameterTypes()[0], dir),
+					file.getFileName().toString());
 			if (data == null) {
 				return null;
 			}

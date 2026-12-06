@@ -17,6 +17,8 @@ import fi.dy.masa.litematica.gui.widgets.WidgetSchematicBrowser;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetListBase;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 
 /** Sorts / collapses the schematic list, adds Ctrl+click multi selection and the version card. */
 @Mixin(value = WidgetListBase.class, remap = false)
@@ -32,18 +34,19 @@ public class WidgetListBaseMixin {
 	}
 
 	@Inject(method = "onMouseClicked", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-	private void litebettica$clickVersions(int mouseX, int mouseY, int mouseButton, CallbackInfoReturnable<Boolean> cir) {
-		if ((Object) this instanceof WidgetSchematicBrowser browser && VersionPanel.click(browser, mouseX, mouseY)) {
+	private void litebettica$clickVersions(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+		if ((Object) this instanceof WidgetSchematicBrowser browser
+				&& VersionPanel.click(browser, (int) event.x(), (int) event.y())) {
 			cir.setReturnValue(true);
 		}
 	}
 
 	/** The wheel belongs to the version card while the pointer is over it. */
 	@Inject(method = "onMouseScrolled", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-	private void litebettica$scrollVersions(int mouseX, int mouseY, double horizontalAmount, double verticalAmount,
+	private void litebettica$scrollVersions(double mouseX, double mouseY, double horizontalAmount, double verticalAmount,
 			CallbackInfoReturnable<Boolean> cir) {
 		if ((Object) this instanceof WidgetSchematicBrowser browser
-				&& VersionPanel.contains(browser, mouseX, mouseY)
+				&& VersionPanel.contains(browser, (int) mouseX, (int) mouseY)
 				&& VersionPanel.wheel(browser, verticalAmount)) {
 			cir.setReturnValue(true);
 		}
@@ -55,11 +58,11 @@ public class WidgetListBaseMixin {
 	 * priority: nothing happens once the widget reported the key as handled.
 	 */
 	@Inject(method = "onKeyTyped", at = @At("RETURN"), cancellable = true, require = 0, remap = false)
-	private void litebettica$shortcuts(int keyCode, int scanCode, int modifiers, CallbackInfoReturnable<Boolean> cir) {
+	private void litebettica$shortcuts(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
 		if (cir.isCancelled() || cir.getReturnValueZ() || !((Object) this instanceof WidgetSchematicBrowser)) {
 			return;
 		}
-		if (ManagerInput.key(this, keyCode, scanCode, modifiers)) {
+		if (ManagerInput.key(this, event.key(), event.scancode(), 0)) {
 			cir.setReturnValue(true);
 		}
 	}

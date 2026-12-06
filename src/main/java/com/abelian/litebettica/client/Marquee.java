@@ -164,6 +164,6 @@ public final class Marquee {
 
 	private static boolean leftDown() {
 		Minecraft mc = Minecraft.getInstance();
-		return GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+		return GLFW.glfwGetMouseButton(mc.getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
 	}
 }

@@ -12,8 +12,8 @@ import com.abelian.litebettica.client.fs.FileOps;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.Screen;
 
 /**
  * The Windows-Explorer-like input layer of the schematic browser: right click context menu,
@@ -71,7 +71,8 @@ public final class ManagerInput {
 			return false;
 		}
 		Browser.Row row = Browser.rowAt(browser, mouseX, mouseY);
-		pending = new Pending(gui, browser, row, Screen.hasControlDown(), Screen.hasShiftDown());
+		Minecraft mc = Minecraft.getInstance();
+		pending = new Pending(gui, browser, row, mc.hasControlDown(), mc.hasShiftDown());
 		// hold to select only from empty space; from a row a real drag is required, so that a
 		// slow click or a Ctrl+click still behaves like a click
 		Marquee.press(gui, browser, mouseX, mouseY, row == null);
@@ -103,7 +104,7 @@ public final class ManagerInput {
 		List<Path> paths = Browser.paths(entry);
 		boolean second = isDoubleClick(paths.isEmpty() ? null : paths.get(0));
 		if (second && !press.ctrl() && !press.shift() && paths.size() == 1
-				&& !(entry instanceof GroupEntry) && LitebetticaConfig.get().doubleClickLoad
+				&& GroupEntry.of(entry) == null && LitebetticaConfig.get().doubleClickLoad
 				&& Files.isRegularFile(paths.get(0))) {
 			MenuActions.load(press.screen(), paths.get(0));
 			return true;
@@ -144,8 +145,9 @@ public final class ManagerInput {
 			return had;
 		}
 
-		boolean ctrl = Screen.hasControlDown();
-		boolean shift = Screen.hasShiftDown();
+		Minecraft mc = Minecraft.getInstance();
+		boolean ctrl = mc.hasControlDown();
+		boolean shift = mc.hasShiftDown();
 
 		if (ctrl && shift && keyCode == GLFW.GLFW_KEY_N) {
 			MenuActions.newFolder(gui);
@@ -211,7 +213,8 @@ public final class ManagerInput {
 		}
 		Path path = paths.get(0);
 
-		if (entry instanceof GroupEntry group && !ctrl && !shift) {
+		GroupEntry group = GroupEntry.of(entry);
+		if (group != null && !ctrl && !shift) {
 			VersionPanel.toggle(browser, group);
 			return true;
 		}
@@ -271,7 +274,7 @@ public final class ManagerInput {
 			return false;
 		}
 		DirectoryEntry last = list.getLastSelectedEntry();
-		return last != null && last.getFullPath().toPath().equals(entry.getFullPath().toPath());
+		return last != null && last.getFullPath().equals(entry.getFullPath());
 	}
 
 	/** True when the entry is on the clipboard (cut or copied). */

@@ -88,7 +88,7 @@ public final class Browser {
 	public static File currentDir(Object gui) {
 		WidgetFileBrowserBase list = list(gui);
 		if (list != null && list.getCurrentDirectory() != null) {
-			return list.getCurrentDirectory();
+			return list.getCurrentDirectory().toFile();
 		}
 		return Litematica.schematicsDir();
 	}
@@ -204,13 +204,14 @@ public final class Browser {
 		if (entry == null) {
 			return paths;
 		}
-		if (entry instanceof GroupEntry group) {
+		GroupEntry group = GroupEntry.of(entry);
+		if (group != null) {
 			for (File file : group.members()) {
 				paths.add(file.toPath());
 			}
 			return paths;
 		}
-		paths.add(entry.getFullPath().toPath());
+		paths.add(entry.getFullPath());
 		return paths;
 	}
 
@@ -264,7 +265,7 @@ public final class Browser {
 			// the selection and the version card belong to the folder that was on screen
 			Selection.clear();
 			VersionPanel.close(list);
-			list.switchToDirectory(dir);
+			list.switchToDirectory(dir.toPath());
 		}
 	}
 

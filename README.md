@@ -140,9 +140,9 @@ Litematica 的投影浏览器增强。所有功能都挂在投影自己的界面
 `main` 是 Minecraft 1.21.4；其他目标版本各占一个分支，分支里的 `gradle.properties`、
 `libs/` 和少量 API 适配都按该版本走：
 
-| 分支 | Minecraft | Litematica | MaLiLib |
-| --- | --- | --- | --- |
-| `main` | 1.21.4 | 0.21.4 | 0.23.4 |
-| `1.21` | 1.21 | 待填 | 待填 |
-| `1.21.8` | 1.21.8 | 待填 | 待填 |
-| `1.21.11` | 1.21.11 | 待填 | 待填 |
+| 分支 | Minecraft | Litematica | MaLiLib | 适配点 |
+| --- | --- | --- | --- | --- |
+| `main` | 1.21.4 | 0.21.4 | 0.23.4 | 原始版本 |
+| `1.21` | 1.21 | 0.19.61 | 0.21.10 | 见该分支 |
+| `1.21.8` | 1.21.8 | 0.23.7 | 0.25.7 | 见该分支 |
+| `1.21.11` | 1.21.11 | 0.26.17 | 0.27.21 | `DirectoryEntry` 变成 final record（不能再继承，版本组改成旁挂表 + 换行指向）；MaLiLib 改用自有的 `GuiContext` 和 `MouseButtonEvent`/`KeyEvent` 输入事件（mixin 签名全换）；`RenderUtils.drawOutlinedBox` 收 `GuiContext`；`Screen.hasControlDown`→`Minecraft.hasControlDown`；`Window.getWindow()`→`handle()`；`InputConstants.isKeyDown` 收 `Window`；`net.minecraft.Util`→`net.minecraft.util.Util`；loom 1.15.5→1.17.21（库是 1.17.21 编的） |

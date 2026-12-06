@@ -10,9 +10,9 @@ import com.abelian.litebettica.client.api.Litematica;
 
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
+import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * Litematica's schematic info, moved out of the right hand column into a strip under the file
@@ -73,9 +73,9 @@ public final class InfoWindow {
 				height());
 	}
 
-	public static void draw(GuiGraphics graphics, Object browser, DirectoryEntry entry) {
+	public static void draw(GuiContext graphics, Object browser, DirectoryEntry entry) {
 		Browser.Rect rect = rect(browser);
-		RenderUtils.drawOutlinedBox(rect.x(), rect.y(), rect.width(), rect.height(), 0xA0000000,
+		RenderUtils.drawOutlinedBox(graphics, rect.x(), rect.y(), rect.width(), rect.height(), 0xA0000000,
 				GuiBase.COLOR_HORIZONTAL_BAR);
 
 		if (entry == null) {
@@ -90,7 +90,7 @@ public final class InfoWindow {
 	}
 
 	/** "简": name on the left, the facts next to it. */
-	private static void line(GuiGraphics graphics, Browser.Rect rect, DirectoryEntry entry) {
+	private static void line(GuiContext graphics, Browser.Rect rect, DirectoryEntry entry) {
 		String name = strip(displayName(entry));
 		int y = rect.y() + 4;
 		graphics.drawString(Minecraft.getInstance().font, name, rect.x() + 6, y, VALUE, false);
@@ -105,8 +105,8 @@ public final class InfoWindow {
 	}
 
 	/** "繁": label/value pairs in two columns, as many as the strip has room for. */
-	private static void details(GuiGraphics graphics, Browser.Rect rect, DirectoryEntry entry) {
-		File file = entry.getFullPath();
+	private static void details(GuiContext graphics, Browser.Rect rect, DirectoryEntry entry) {
+		File file = entry.getFullPath().toFile();
 		Litematica.Meta meta = file.isDirectory() ? null : Litematica.meta(file.toPath());
 
 		List<String[]> rows = new ArrayList<>();
@@ -147,7 +147,7 @@ public final class InfoWindow {
 	}
 
 	private static String displayName(DirectoryEntry entry) {
-		File file = entry.getFullPath();
+		File file = entry.getFullPath().toFile();
 		if (file.isDirectory()) {
 			return file.getName() + "/";
 		}
@@ -159,7 +159,7 @@ public final class InfoWindow {
 	}
 
 	private static String summary(DirectoryEntry entry) {
-		File file = entry.getFullPath();
+		File file = entry.getFullPath().toFile();
 		if (file.isDirectory()) {
 			return itemCount(file) + " 项";
 		}

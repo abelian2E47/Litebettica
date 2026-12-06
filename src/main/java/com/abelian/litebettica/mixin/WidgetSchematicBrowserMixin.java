@@ -12,7 +12,7 @@ import com.abelian.litebettica.client.VersionPanel;
 
 import fi.dy.masa.litematica.gui.widgets.WidgetSchematicBrowser;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
-import net.minecraft.client.gui.GuiGraphics;
+import fi.dy.masa.malilib.render.GuiContext;
 
 /**
  * Layout of the schematic browser: the list takes the whole width (the info panel moved to a
@@ -36,13 +36,13 @@ public class WidgetSchematicBrowserMixin {
 	}
 
 	@Inject(method = "drawAdditionalContents", at = @At("TAIL"), require = 0, remap = false)
-	private void litebettica$drawVersions(int mouseX, int mouseY, GuiGraphics graphics, CallbackInfo ci) {
+	private void litebettica$drawVersions(GuiContext graphics, int mouseX, int mouseY, CallbackInfo ci) {
 		VersionPanel.render(graphics, this);
 	}
 
 	/** The strip under the list replaces Litematica's right hand info panel. */
 	@Inject(method = "drawSelectedSchematicInfo", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-	private void litebettica$infoStrip(DirectoryEntry entry, GuiGraphics graphics, CallbackInfo ci) {
+	private void litebettica$infoStrip(GuiContext graphics, DirectoryEntry entry, CallbackInfo ci) {
 		InfoWindow.draw(graphics, this, entry);
 		ci.cancel();
 	}

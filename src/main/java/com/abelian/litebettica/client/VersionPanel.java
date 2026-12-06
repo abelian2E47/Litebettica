@@ -7,9 +7,9 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
+import fi.dy.masa.malilib.render.GuiContext;
 import fi.dy.masa.malilib.render.RenderUtils;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 
 /**
  * The child window of a collapsed schematic group.
@@ -124,7 +124,7 @@ public final class VersionPanel {
 		return index >= 0 && index < group.members().size() ? index : -1;
 	}
 
-	public static void render(GuiGraphics graphics, Object browser) {
+	public static void render(GuiContext graphics, Object browser) {
 		GroupEntry group = OPEN.get(browser);
 		if (group == null) {
 			return;
@@ -136,7 +136,7 @@ public final class VersionPanel {
 		int scrolled = scroll(browser);
 		Path selected = SELECTED.get(browser);
 
-		RenderUtils.drawOutlinedBox(x, y, WIDTH, h, 0xA0000000, BORDER);
+		RenderUtils.drawOutlinedBox(graphics, x, y, WIDTH, h, 0xA0000000, BORDER);
 		graphics.drawString(Minecraft.getInstance().font, "版本 " + group.members().size(), x + 4, y + 3, TITLE,
 				false);
 		graphics.fill(x + 2, y + HEADER - 1, x + WIDTH - 2, y + HEADER, 0x40FFFFFF);
@@ -201,34 +201,44 @@ public final class VersionPanel {
 		}
 		File file = group.members().get(index);
 		Path path = file.toPath();
-		group.select(file);
+		DirectoryEntry row = group.select(file);
 		SELECTED.put(browser, path);
-		selectInBrowser(browser, path);
+		selectInBrowser(browser, group, row, path);
 		return true;
 	}
 
-	/** Mirrors the choice into Litematica's own selection so its buttons and info follow. */
-	private static void selectInBrowser(Object browser, Path path) {
+	/**
+	 * Puts the picked version into the list in place of the collapsed row - a DirectoryEntry is a
+	 * final record now, so the row cannot simply change the file it stands for - and mirrors that
+	 * into Litematica's own selection so its buttons and the info strip follow.
+	 */
+	private static void selectInBrowser(Object browser, GroupEntry group, DirectoryEntry row, Path path) {
 		try {
 			@SuppressWarnings("unchecked")
 			List<DirectoryEntry> entries = (List<DirectoryEntry>) (List<?>) ((com.abelian.litebettica.mixin.WidgetListBaseAccessor) browser)
 					.litebettica$listContents();
+			int index = -1;
 			for (int i = 0; i < entries.size(); i++) {
-				DirectoryEntry entry = entries.get(i);
-				if (entry.getFullPath().toPath().equals(path)) {
-					java.lang.reflect.Method set = null;
-					for (Class<?> type = browser.getClass(); type != null && set == null; type = type.getSuperclass()) {
-						try {
-							set = type.getDeclaredMethod("setLastSelectedEntry", Object.class, int.class);
-						} catch (NoSuchMethodException ignored) {
-						}
-					}
-					if (set != null) {
-						set.setAccessible(true);
-						set.invoke(browser, entry, i);
-					}
-					return;
+				if (entries.get(i).getFullPath().equals(row.getFullPath())) {
+					index = i;
+					break;
 				}
+			}
+			if (index < 0) {
+				return;
+			}
+			entries.set(index, row);
+			relayout(browser);
+			java.lang.reflect.Method set = null;
+			for (Class<?> type = browser.getClass(); type != null && set == null; type = type.getSuperclass()) {
+				try {
+					set = type.getDeclaredMethod("setLastSelectedEntry", Object.class, int.class);
+				} catch (NoSuchMethodException ignored) {
+				}
+			}
+			if (set != null) {
+				set.setAccessible(true);
+				set.invoke(browser, row, index);
 			}
 		} catch (Throwable ignored) {
 		}

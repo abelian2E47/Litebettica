@@ -13,7 +13,6 @@ import fi.dy.masa.malilib.gui.GuiBase;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
@@ -43,9 +42,9 @@ public class LitebetticaClient implements ClientModInitializer {
 		}
 		prevOpen = open;
 
-		boolean save = Screen.hasControlDown() && down(mc, GLFW.GLFW_KEY_S);
+		boolean save = mc.hasControlDown() && down(mc, GLFW.GLFW_KEY_S);
 		if (save && !prevSave && mc.screen == null) {
-			if (Screen.hasShiftDown()) {
+			if (mc.hasShiftDown()) {
 				GuiBase.openGui(new GuiSchematicSave());
 			} else {
 				quickSave(mc);
@@ -55,7 +54,7 @@ public class LitebetticaClient implements ClientModInitializer {
 	}
 
 	private static boolean down(Minecraft mc, int key) {
-		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow().getWindow(), key);
+		return com.mojang.blaze3d.platform.InputConstants.isKeyDown(mc.getWindow(), key);
 	}
 
 	public static void quickSave(Minecraft mc) {

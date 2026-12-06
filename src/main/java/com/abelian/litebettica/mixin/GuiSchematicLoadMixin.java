@@ -10,7 +10,7 @@ import com.abelian.litebettica.client.Chrome;
 import com.abelian.litebettica.client.ManagerButtons;
 
 import fi.dy.masa.litematica.gui.GuiSchematicLoad;
-import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
+import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
 
 /**
  * Puts the manager tool row between Litematica's title and its file list: the list moves down by
@@ -32,10 +32,11 @@ public class GuiSchematicLoadMixin {
 
 	/**
 	 * Litematica drops every button and rebuilds its own on each selection change, so the tool row
-	 * has to come back with them.
+	 * has to come back with them. {@link ManagerButtons#sync} also re-attaches the row if this
+	 * hook ever stops matching.
 	 */
 	@Inject(method = "onSelectionChange", at = @At("TAIL"), require = 0, remap = false)
-	private void litebettica$selectionChanged(WidgetFileBrowserBase.DirectoryEntry entry, CallbackInfo ci) {
+	private void litebettica$selectionChanged(DirectoryEntry entry, CallbackInfo ci) {
 		ManagerButtons.addTo((GuiSchematicLoad) (Object) this);
 	}
 }

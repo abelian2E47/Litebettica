@@ -68,7 +68,7 @@ public final class Selection {
 
 	public static int indexOf(List<DirectoryEntry> entries, Path path) {
 		for (int i = 0; i < entries.size(); i++) {
-			if (entries.get(i).getFullPath().toPath().equals(path)) {
+			if (entries.get(i).getFullPath().equals(path)) {
 				return i;
 			}
 		}
@@ -78,7 +78,7 @@ public final class Selection {
 	/** Makes {@code entry} Litematica's own selection, so its info panel and buttons follow. */
 	public static void select(Object browser, DirectoryEntry entry) {
 		List<DirectoryEntry> entries = contents(browser);
-		int index = indexOf(entries, entry.getFullPath().toPath());
+		int index = indexOf(entries, entry.getFullPath());
 		for (Class<?> type = browser.getClass(); type != null; type = type.getSuperclass()) {
 			try {
 				java.lang.reflect.Method set = type.getDeclaredMethod("setLastSelectedEntry", Object.class, int.class);

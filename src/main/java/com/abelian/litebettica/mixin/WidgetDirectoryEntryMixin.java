@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import com.abelian.litebettica.client.GroupEntry;
 import com.abelian.litebettica.client.LitebetticaClient;
 import com.abelian.litebettica.client.LitebetticaConfig;
-import com.abelian.litebettica.client.GroupEntry;
 import com.abelian.litebettica.client.ManagerInput;
 import com.abelian.litebettica.client.RowBadges;
 import com.abelian.litebettica.client.api.Litematica;
@@ -23,8 +23,9 @@ import fi.dy.masa.malilib.gui.interfaces.IDirectoryNavigator;
 import fi.dy.masa.malilib.gui.widgets.WidgetDirectoryEntry;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase.DirectoryEntry;
+import fi.dy.masa.malilib.render.GuiContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
 
 /**
  * Row clicks keep Litematica's meaning (plain / Ctrl / Shift / collapsed version group) through
@@ -42,8 +43,8 @@ public class WidgetDirectoryEntryMixin {
 	protected IDirectoryNavigator navigator;
 
 	@Inject(method = "onMouseClickedImpl", at = @At("HEAD"), cancellable = true, require = 0, remap = false)
-	private void litebettica$onRowClick(int mouseX, int mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (button != 0 || this.entry == null || !(this.navigator instanceof WidgetFileBrowserBase browser)) {
+	private void litebettica$onRowClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+		if (event.button() != 0 || this.entry == null || !(this.navigator instanceof WidgetFileBrowserBase browser)) {
 			return;
 		}
 		if (ManagerInput.rowClick(browser, this.entry, GuiBase.isCtrlDown(), GuiBase.isShiftDown(), false)) {
@@ -53,11 +54,12 @@ public class WidgetDirectoryEntryMixin {
 
 	/** Double clicking a schematic file loads it, like Litematica's own "Load Schematic" button. */
 	@Inject(method = "onMouseClickedImpl", at = @At("HEAD"), cancellable = true, order = 900, require = 0, remap = false)
-	private void litebettica$onRowDoubleClick(int mouseX, int mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-		if (button != 0 || this.entry == null || this.entry instanceof GroupEntry || !LitebetticaConfig.get().doubleClickLoad) {
+	private void litebettica$onRowDoubleClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+		if (event.button() != 0 || this.entry == null || GroupEntry.of(this.entry) != null
+				|| !LitebetticaConfig.get().doubleClickLoad) {
 			return;
 		}
-		Path path = this.entry.getFullPath().toPath();
+		Path path = this.entry.getFullPath();
 		if (!Files.isRegularFile(path) || !ManagerInput.isDoubleClick(path)) {
 			return;
 		}
@@ -67,7 +69,7 @@ public class WidgetDirectoryEntryMixin {
 	}
 
 	@Inject(method = "render", at = @At("TAIL"), require = 0, remap = false)
-	private void litebettica$drawRowState(int mouseX, int mouseY, boolean isOdd, GuiGraphics graphics, CallbackInfo ci) {
+	private void litebettica$drawRowState(GuiContext graphics, int mouseX, int mouseY, boolean isOdd, CallbackInfo ci) {
 		if (this.entry == null) {
 			return;
 		}
