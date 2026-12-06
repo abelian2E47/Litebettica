@@ -143,6 +143,12 @@ Litematica 的投影浏览器增强。所有功能都挂在投影自己的界面
 | 分支 | Minecraft | Litematica | MaLiLib | 适配点 |
 | --- | --- | --- | --- | --- |
 | `main` | 1.21.4 | 0.21.4 | 0.23.4 | 原始版本 |
-| `1.21` | 1.21 | 0.19.61 | 0.21.10 | Litematica 0.19 的 `GuiSchematicLoad` 没有 `onSelectionChange`（根本没装选择监听器），工具条改为每帧自检按钮是否还在屏幕上，缺了就重新挂载 |
-| `1.21.8` | 1.21.8 | 0.23.7 | 0.25.7 | 见该分支 |
-| `1.21.11` | 1.21.11 | 0.26.17 | 0.27.21 | 见该分支 |
+| `1.21` | 1.21 | 0.19.61 | 0.21.10 | Litematica 0.19 的 `GuiSchematicLoad` 没有 `onSelectionChange`（这个界面根本不装选择监听器），工具条改由 `ManagerButtons.sync()` 每帧自检、按钮不在屏幕上就重新挂载 |
+| `1.21.8` | 1.21.8 | 0.23.7 | 0.25.7 | `DirectoryEntry`/`DataManager` 的文件 API 从 `File` 换成 `Path`；`RenderUtils.drawOutlinedBox` 多收一个 `GuiGraphics`；`drawAdditionalContents`/`drawSelectedSchematicInfo`/`WidgetDirectoryEntry.render` 的参数顺序变了；又没有 `onSelectionChange`，同样靠 `sync()` 重挂 |
+| `1.21.11` | 1.21.11 | 0.26.17 | 0.27.21 | `DirectoryEntry` 变成 final record（版本组不能再继承它，改成旁挂表 + 换行指向具体文件）；MaLiLib 改用自有的 `GuiContext` 与 `MouseButtonEvent`/`KeyEvent` 输入事件，渲染/输入注入签名全换；`RenderUtils.drawOutlinedBox` 收 `GuiContext`；`Screen.hasControlDown`→`Minecraft.hasControlDown`；`Window.getWindow()`→`handle()`；`InputConstants.isKeyDown` 改收 `Window`；`net.minecraft.Util`→`net.minecraft.util.Util`；loom 1.15.5→1.17.21 |
+
+三个分支都跑过：`./gradlew build` 出 `build/libs/litebettica-1.0.0.jar`，`./gradlew runClient`
+到标题界面不崩；并临时加 `-Dmixin.debug.export=true` 导出被改写的类，用 `javap` 逐个确认
+每个 `@Inject` / `@ModifyArg` 真的落进了 `GuiBase`、`GuiListBase`、`WidgetListBase`、
+`WidgetDirectoryEntry`、`GuiSchematicLoad`、`GuiSchematicBrowserBase`、`WidgetSchematicBrowser`
+里，没有静默跳过的注入。
