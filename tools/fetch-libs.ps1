@@ -19,9 +19,13 @@ New-Item -ItemType Directory -Force $libs | Out-Null
 
 $headers = @{ "User-Agent" = "litebettica-build/1.0 (github.com/abelian2E47/Litebettica)" }
 
+# The Minecraft version has to be a whole dash separated token of the file name: a plain
+# substring test would keep "litematica-1.21.4-0.21.4.jar" on a 1.21 branch.
+$versionToken = [regex]::Escape($mc)
+
 foreach ($slug in @("litematica", "malilib")) {
 	Get-ChildItem $libs -Filter "$slug-*.jar" -ErrorAction SilentlyContinue |
-		Where-Object { $_.Name -notlike "*$mc*" } |
+		Where-Object { $_.Name -notmatch "(^|-)($versionToken)(-|$)" } |
 		Remove-Item -Force
 
 	$query = 'https://api.modrinth.com/v2/project/' + $slug + '/version?game_versions=%5B%22' + $mc + '%22%5D&loaders=%5B%22fabric%22%5D'

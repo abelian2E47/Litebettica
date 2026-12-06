@@ -1,5 +1,6 @@
 package com.abelian.litebettica.client;
 
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -10,6 +11,7 @@ import java.util.function.BooleanSupplier;
 import com.abelian.litebettica.mixin.WidgetListBaseAccessor;
 
 import fi.dy.masa.litematica.gui.GuiSchematicLoad;
+import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonGeneric;
 import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 
@@ -18,9 +20,10 @@ import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
  * what they do. This class owns positions and enabled states only - the buttons are plain
  * {@link ButtonGeneric} widgets, exactly like the ones Litematica puts at the bottom.
  *
- * <p>Litematica rebuilds its button list on every selection change, so the row re-adds itself
- * there; {@link #sync(Object)} runs once per frame and only re-reads the selection when it
- * actually changed.
+ * <p>Litematica clears and rebuilds its own button list on a selection change (0.21+) or leaves
+ * it alone (0.19), so the row re-attaches itself from {@link #sync(Object)} as soon as the
+ * screen's list no longer holds it; that runs once per frame and only re-reads the selection
+ * when it actually changed.
  */
 public final class ManagerButtons {
 	private static final int Y = Chrome.TOOLBAR_Y + 2;
@@ -37,6 +40,7 @@ public final class ManagerButtons {
 	private static boolean singleSchematic;
 	private static String lastSortLabel = "";
 	private static long lastScan;
+	private static Field buttonsField;
 
 	private ManagerButtons() {
 	}
@@ -119,7 +123,12 @@ public final class ManagerButtons {
 
 	/** Keeps labels and enabled states honest; cheap enough to run once per frame. */
 	public static void sync(Object gui) {
-		if (gui != owner || BUTTONS.isEmpty()) {
+		if (gui != owner) {
+			return;
+		}
+		if (BUTTONS.isEmpty() || !attached(gui)) {
+			// Litematica dropped its buttons (selection change on 0.21+, or an outright clear)
+			addTo((GuiSchematicLoad) gui);
 			return;
 		}
 		long now = System.currentTimeMillis();
@@ -140,6 +149,35 @@ public final class ManagerButtons {
 		}
 		if (sortButton != null) {
 			refreshSortLabel();
+		}
+	}
+
+	/**
+	 * True while every button of the tool row is still in the screen's own button list. A field
+	 * that cannot be read counts as attached, so nothing is ever added twice.
+	 */
+	private static boolean attached(Object gui) {
+		if (!(gui instanceof GuiBase base)) {
+			return true;
+		}
+		try {
+			Field field = buttonsField;
+			if (field == null) {
+				field = GuiBase.class.getDeclaredField("buttons");
+				field.setAccessible(true);
+				buttonsField = field;
+			}
+			if (!(field.get(base) instanceof List<?> list)) {
+				return true;
+			}
+			for (ButtonGeneric button : BUTTONS) {
+				if (!list.contains(button)) {
+					return false;
+				}
+			}
+			return true;
+		} catch (Throwable t) {
+			return true;
 		}
 	}
 

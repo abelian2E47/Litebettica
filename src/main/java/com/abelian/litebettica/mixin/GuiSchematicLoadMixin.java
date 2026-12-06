@@ -10,11 +10,15 @@ import com.abelian.litebettica.client.Chrome;
 import com.abelian.litebettica.client.ManagerButtons;
 
 import fi.dy.masa.litematica.gui.GuiSchematicLoad;
-import fi.dy.masa.malilib.gui.widgets.WidgetFileBrowserBase;
 
 /**
  * Puts the manager tool row between Litematica's title and its file list: the list moves down by
- * one button row, and the toolbar is re-added whenever Litematica rebuilds its own buttons.
+ * one button row.
+ *
+ * <p>Litematica 0.19.x (Minecraft 1.21) has no selection listener on the schematic screen: the
+ * button list is built once in {@code initGui} and then left alone. {@link ManagerButtons#sync}
+ * therefore re-attaches the tool row whenever the screen's button list no longer holds it, which
+ * covers both a rebuild by Litematica (the newer versions) and a plain clear.
  */
 @Mixin(value = GuiSchematicLoad.class, remap = false)
 public class GuiSchematicLoadMixin {
@@ -27,15 +31,6 @@ public class GuiSchematicLoadMixin {
 
 	@Inject(method = "initGui", at = @At("TAIL"), remap = false)
 	private void litebettica$addToolbar(CallbackInfo ci) {
-		ManagerButtons.addTo((GuiSchematicLoad) (Object) this);
-	}
-
-	/**
-	 * Litematica drops every button and rebuilds its own on each selection change, so the tool row
-	 * has to come back with them.
-	 */
-	@Inject(method = "onSelectionChange", at = @At("TAIL"), require = 0, remap = false)
-	private void litebettica$selectionChanged(WidgetFileBrowserBase.DirectoryEntry entry, CallbackInfo ci) {
 		ManagerButtons.addTo((GuiSchematicLoad) (Object) this);
 	}
 }
