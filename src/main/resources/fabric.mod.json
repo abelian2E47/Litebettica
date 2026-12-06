@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "litebettica",
+  "version": "${version}",
+  "name": "Litebettica",
+  "description": "Turns the Litematica schematic folder into a real file manager: Windows-style context menu, rubber band selection, cut highlight, multi-select, copy/cut/paste, recycle bin, name/time sorting, version grouping and quick save. Rename and delete reuse Litematica's own dialogs.",
+  "authors": [
+    "Abelian_2E47"
+  ],
+  "license": "MIT",
+  "icon": "assets/litebettica/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.abelian.litebettica.client.LitebetticaClient"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "litebettica.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "litematica": ">=0.19.0"
+  }
+}
